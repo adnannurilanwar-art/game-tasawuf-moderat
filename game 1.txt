@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skenario Interaktif: Merawat Tradisi, Menjaga Hati</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        spiritual: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            800: '#064e3b',
+                            900: '#022c22',
+                            gold: '#d4af37',
+                            goldhover: '#f3cd44'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Animations and Styling */
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px rgba(255, 255, 255, 0.1) solid;
+        }
+        .dark-glass {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px rgba(255, 255, 255, 0.05) solid;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.05); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 8s infinite ease-in-out;
+        }
+        @keyframes text-glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(212, 175, 55, 0.2); }
+            50% { text-shadow: 0 0 20px rgba(212, 175, 55, 0.6); }
+        }
+        .animate-glow {
+            animation: text-glow 4s infinite ease-in-out;
+        }
+        .shake-effect {
+            animation: shake 0.5s infinite;
+        }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(0px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            75% { transform: translate(2px, 1px) rotate(-2deg); }
+            90% { transform: translate(-1px, -1px) rotate(1deg); }
+            100% { transform: translate(1px, -2px) rotate(0deg); }
+        }
+    </style>
+</head>
+<body class="bg-spiritual-900 text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-spiritual-gold selection:text-black">
+
+    <!-- Ambient glowing backgrounds for high-quality visual feeling -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] rounded-full bg-emerald-700/10 blur-[120px] animate-pulse-slow"></div>
+        <div class="absolute bottom-[10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-amber-700/10 blur-[150px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(6,78,59,0.15)_0%,rgba(2,44,34,0.4)_80%)]"></div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="relative z-10 py-4 px-6 border-b border-emerald-900/40 bg-spiritual-900/80 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-spiritual-gold to-emerald-600 flex items-center justify-center text-spiritual-900 shadow-md">
+                    <i class="fa-solid fa-hands-praying text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-sm md:text-md tracking-wider text-spiritual-gold">MAHASISWA BERKARAKTER</h1>
+                    <p class="text-[10px] text-emerald-400 font-sans tracking-widest uppercase">Tasawuf & Moderasi Beragama</p>
+                </div>
+            </div>
+            <!-- Audio Controller and Quick Controls -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleAudio()" id="audioBtn" class="px-3 py-1.5 rounded-full border border-emerald-800/40 text-xs flex items-center gap-2 hover:bg-emerald-800/20 transition-all text-slate-300">
+                    <i id="audioIcon" class="fa-solid fa-volume-xmark text-spiritual-gold animate-bounce"></i> <span id="audioText">Aktifkan Suara</span>
+                </button>
+                <button onclick="resetStory()" class="px-3 py-1.5 rounded-full border border-red-900/40 text-xs flex items-center gap-2 hover:bg-red-950/20 transition-all text-red-300">
+                    <i class="fa-solid fa-rotate-left"></i> <span>Mulai Ulang</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <script>
+        // Web Audio Synthesizer to produce high-quality meditative tone on user interactions.
+        // No external assets required.
+        let audioCtx = null;
+        let ambientOsc = null;
+        let ambientGain = null;
+        let isPlayingAmbient = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSoundEffect(type) {
+            if (!audioCtx) return;
+            
+            // Create synth sound
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'click') {
+                // Gentle bell chime
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, now); // E5
+                osc.frequency.exponentialRampToValueAtTime(1320, now + 0.15);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'danger') {
+                // Tense dramatic bass note
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(90, now);
+                osc.frequency.linearRampToValueAtTime(75, now + 0.5);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.6);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            } else if (type === 'success') {
+                // Peaceful chord transition
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.4); // E5
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+                
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(783.99, now); // G5
+                osc2.frequency.exponentialRampToValueAtTime(1046.50, now + 0.4); // C6
+                gain2.gain.setValueAtTime(0.15, now);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+                
+                osc.start(now);
+                osc.stop(now + 0.8);
+                osc2.start(now);
+                osc2.stop(now + 0.8);
+            }
+        }
+
+        function toggleAudio() {
+            initAudio();
+            const btn = document.getElementById('audioBtn');
+            const icon = document.getElementById('audioIcon');
+            const text = document.getElementById('audioText');
+            
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (!isPlayingAmbient) {
+                // Start a peaceful ambient synthetic humming
+                ambientOsc = audioCtx.createOscillator();
+                ambientGain = audioCtx.createGain();
+                ambientOsc.type = 'triangle';
+                ambientOsc.frequency.setValueAtTime(110, audioCtx.currentTime); // Low meditative A2 frequency
+                
+                // Add a little detuned secondary osc for chorus pad warmth
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(165, audioCtx.currentTime); // Perfect fifth E3
+                
+                ambientGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain2.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                
+                ambientOsc.connect(ambientGain);
+                osc2.connect(gain2);
+                
+                ambientGain.connect(audioCtx.destination);
+                gain2.connect(audioCtx.destination);
+                
+                ambientOsc.start();
+                osc2.start();
+                
+                // Keep references to clean up
+                window.ambientRef = [ambientOsc, osc2, ambientGain, gain2];
+                
+                isPlayingAmbient = true;
+                icon.className = "fa-solid fa-volume-high text-spiritual-gold";
+                text.textContent = "Suara Aktif";
+                playSoundEffect('success');
+            } else {
+                // Stop references
+                if (window.ambientRef) {
+                    window.ambientRef.forEach(node => { try { node.stop(); } catch(e){} });
+                }
+                isPlayingAmbient = false;
+                icon.className = "fa-solid fa-volume-xmark text-emerald-400";
+                text.textContent = "Suara Nonaktif";
+            }
+        }
+    </script>
+
+    <!-- MAIN CONTENT container -->
+    <main class="relative z-10 flex-grow max-w-4xl w-full mx-auto px-4 py-8 md:py-12 flex flex-col justify-center">
+        
+        <!-- SCREEN 0: START COVER SCREEN -->
+        <div id="screen-start" class="transition-all duration-500 transform scale-100 opacity-100 block">
+            <div class="text-center space-y-8 max-w-2xl mx-auto">
+                <div class="space-y-3">
+                    <span class="px-4 py-1.5 rounded-full border border-emerald-500/30 text-emerald-300 text-xs uppercase tracking-widest font-sans inline-block bg-emerald-900/30">
+                        Visual Novel & Studi Kasus Karakter
+                    </span>
+                    <h2 class="font-serif text-3xl md:text-5xl text-spiritual-gold tracking-wide leading-tight animate-glow">
+                        Merawat Tradisi, Menjaga Hati
+                    </h2>
+                    <p class="text-emerald-400 font-serif text-lg italic tracking-wider">
+                        "Dilema Syiar Budaya Lokal & Akhlak Tasawuf"
+                    </p>
+                </div>
+
+                <div class="py-6 border-y border-emerald-950/60 text-slate-300 font-sans space-y-4 text-sm md:text-base leading-relaxed">
+                    <p>
+                        Sebuah skenario dilematis interaktif yang menguji ketahanan spiritual, kestabilan emosi, dan kebijaksanaan sosial Anda sebagai insan akademis dalam menghadapi benturan dakwah ekstrem di tengah masyarakat adat.
+                    </p>
+                    <p class="text-xs text-slate-400 italic">
+                        "Bagaimanakah Anda bertindak ketika sekelompok massa radikal menuntut pembubaran acara adat desa yang sedang Anda bimbing?"
+                    </p>
+                </div>
+
+                <!-- Custom Avatar Picker -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-semibold text-emerald-300 tracking-wider uppercase">Pilih Identitas Karakter:</label>
+                    <div class="flex justify-center gap-4">
+                        <button onclick="setGender('L')" id="btnGendL" class="px-6 py-3 rounded-xl border border-spiritual-gold bg-spiritual-800/60 text-slate-100 font-sans flex items-center gap-2 hover:bg-spiritual-gold/10 transition-all cursor-pointer shadow-lg">
+                            <i class="fa-solid fa-user-tie text-spiritual-gold"></i>
+                            <span>Rian (Laki-Laki)</span>
+                        </button>
+                        <button onclick="setGender('P')" id="btnGendP" class="px-6 py-3 rounded-xl border border-emerald-800/40 bg-spiritual-900/40 text-slate-400 font-sans flex items-center gap-2 hover:bg-spiritual-gold/10 transition-all cursor-pointer shadow-lg">
+                            <i class="fa-solid fa-user-nurse"></i>
+                            <span>Rina (Perempuan)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button onclick="startStory()" class="px-8 py-4 bg-gradient-to-r from-spiritual-gold to-yellow-600 hover:from-spiritual-goldhover hover:to-yellow-500 text-spiritual-900 font-bold font-sans rounded-xl text-md tracking-wider shadow-[0_0_25px_rgba(212,175,55,0.4)] transition-all transform hover:-translate-y-1 inline-flex items-center gap-3 cursor-pointer">
+                        Mulai Simulasi Interaktif <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: THE PROLOGUE -->
+        <div id="screen-prologue" class="transition-all duration-500 transform translate-y-10 opacity-0 hidden">
+            <div class="dark-glass rounded-2xl p-6 md:p-10 shadow-2xl space-y-6 max-w-3xl mx-auto border border-emerald-950">
+                <div class="flex items-center justify-between border-b border-emerald-900/30 pb-4">
+                    <span class="text-xs text-emerald-400 font-sans font-bold tracking-widest uppercase">Bagian 1: Pengabdian di Sendangmulyo</span>
+                    <span class="text-xs text-slate-500">Peta Kemajuan: 20%</span>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-24 h-24 md:w-32 md:h-32 flex-shrink-0 bg-emerald-950/60 rounded-full border border-spiritual-gold/30 flex items-center justify-center text-4xl text-spiritual-gold shadow-inner relative overflow-hidden">
+                        <!-- Simulated animated wind vectors inside avatar space -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-emerald-800/20 to-spiritual-gold/10"></div>
+                        <i class="fa-solid fa-house-chimney-window z-10"></i>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-sm md:text-base leading-relaxed text-slate-300">
+                            Kamu adalah <strong id="player-name" class="text-spiritual-gold font-bold">Rian</strong>, mahasiswa semester 6 yang dipercaya menjabat sebagai ketua tim Kuliah Kerja Nyata (KKN) di <span class="text-emerald-300">Desa Sendangmulyo</span>. Desa ini asri, damai, dan masyarakatnya taat memegang teguh tradisi leluhur.
+                        </p>
+                        <p class="text-sm md:text-base leading-relaxed text-slate-300">
+                            Hari ini adalah puncak persiapan acara adat <strong class="text-yellow-400">"Sedekah Bumi"</strong>, pesta adat tahunan yang menjadi wujud syukur atas hasil bumi yang melimpah. Kelompok KKN-mu bersusah payah ikut gotong royong membuat panggung seni, merias tumpeng agung, dan membantu ibu-ibu desa menyiapkan santapan berkatan doa bersama.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button onclick="nextScene('screen-conflict', 'danger')" class="px-6 py-3 bg-emerald-800/80 hover:bg-emerald-700 text-slate-100 font-semibold rounded-lg text-sm tracking-wider transition-all inline-flex items-center gap-2 cursor-pointer">
+                        Lanjutkan Cerita <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: THE CONFLICT (Massa Radikal Datang) -->
+        <div id="screen-conflict" class="transition-all duration-500 transform translate-y-10 opacity-0 hidden">
+            <div class="dark-glass rounded-2xl p-6 md:p-10 shadow-2xl space-y-6 max-w-3xl mx-auto border border-red-950/40 relative overflow-hidden">
+                <!-- Red tension border light -->
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-amber-500 to-red-600 animate-pulse"></div>
+
+                <div class="flex items-center justify-between border-b border-red-900/30 pb-4">
+                    <span class="text-xs text-red-400 font-sans font-bold tracking-widest uppercase flex items-center gap-1.5 animate-pulse">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Konflik Di Lapangan
+                    </span>
+                    <span class="text-xs text-slate-500">Peta Kemajuan: 50%</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-4 bg-red-950/30 border border-red-900/40 rounded-xl">
+                        <p class="text-sm md:text-base leading-relaxed text-slate-300">
+                            Tiba-tiba, kedamaian Sendangmulyo koyak. Sekelompok pemuda berwajah tegang dari luar desa dipimpin oleh seorang provokator vokal bernama <strong class="text-red-400">Fahmi</strong> menyerbu alun-alun desa sambil menenteng pelantang suara (Megaphone).
+                        </p>
+                    </div>
+
+                    <!-- Angry quote -->
+                    <div id="shaking-megaphone" class="p-5 bg-black/40 border-l-4 border-red-500 rounded-r-xl space-y-2 shake-effect">
+                        <div class="flex items-center gap-2 text-red-400 text-sm font-bold">
+                            <i class="fa-solid fa-bullhorn"></i> <span>Fahmi (Gerakan Pemurnian):</span>
+                        </div>
+                        <p class="text-xs md:text-sm text-slate-200 italic font-medium leading-relaxed">
+                            "Acara Sedekah Bumi ini adalah bid'ah dhalalah! Ini syirik besar karena kalian mempersembahkan sesajen dan memuja bumi, menyekutukan Allah! Siapa pun yang mendanai dan mendukung kegiatan klenik di desa ini akan terseret ke api neraka! Bubarkan sekarang juga!"
+                        </p>
+                    </div>
+
+                    <p class="text-sm md:text-base leading-relaxed text-slate-300">
+                        Warga desa terperangah. Wajah-wajah pemuda desa memerah menahan murka; kepalan tangan mengeras, siap menerjang kelompok Fahmi demi menjaga kehormatan adat tanah air mereka. Rekan-rekan KKN-mu bersembunyi ketakutan di balik punggungmu, mengguncang bahumu: 
+                        <strong class="text-emerald-300">"Bagaimana ini, Ketua? Apa yang harus kita lakukan?!"</strong>
+                    </p>
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button onclick="nextScene('screen-decision', 'click')" class="px-6 py-3 bg-red-800/80 hover:bg-red-700 text-slate-100 font-semibold rounded-lg text-sm tracking-wider transition-all inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-red-950/40">
+                        Ambil Tindakan Darurat <i class="fa-solid fa-bolt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: THE DECISION PANEL -->
+        <div id="screen-decision" class="transition-all duration-500 transform translate-y-10 opacity-0 hidden">
+            <div class="space-y-8 max-w-4xl mx-auto">
+                <div class="text-center space-y-2">
+                    <span class="px-3 py-1 rounded-full border border-spiritual-gold/30 text-spiritual-gold text-[10px] tracking-widest uppercase font-sans">
+                        Sikap Anda Menentukan Karakter Bangsa
+                    </span>
+                    <h3 class="font-serif text-2xl md:text-3xl text-slate-100">Dilema Rian: Bagaimana Menjawab Provokasi?</h3>
+                    <p class="text-xs md:text-sm text-slate-400 max-w-xl mx-auto">
+                        Pikirkan baik-baik. Ambil keputusan berlandaskan ketajaman akal sehat dan nilai kehalusan budi luhur akhlak Tasawuf.
+                    </p>
+                </div>
+
+                <!-- Three Elegant Decision Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- OPTION A CARD -->
+                    <div onclick="selectChoice('A')" class="dark-glass rounded-xl p-6 border border-red-900/20 hover:border-red-500/60 hover:bg-red-950/10 cursor-pointer transition-all transform hover:-translate-y-1.5 flex flex-col justify-between group shadow-xl">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="w-10 h-10 rounded-full bg-red-950/80 text-red-400 border border-red-900/50 flex items-center justify-center font-bold text-sm">A</span>
+                                <span class="text-[10px] text-red-500 tracking-wider font-semibold uppercase">Konfrontatif</span>
+                            </div>
+                            <h4 class="font-serif text-md text-slate-100 font-semibold">Respons Ekstrem Kiri</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Kamu terpancing emosi dan membela kebebasan berbudaya warga secara keras. Kamu merebut pengeras suara dan memaki balik: 
+                                <em class="text-red-300 text-[11px] block mt-1">"Kalian ini kaum tersesat abad pertengahan! Jangan sok suci di kampung orang! Kami punya hak asasi manusia..."</em>
+                            </p>
+                        </div>
+                        <div class="pt-6">
+                            <span class="w-full py-2 bg-red-900/30 hover:bg-red-900/50 rounded-lg text-red-300 text-xs font-bold text-center block transition-all">Pilih Respons A</span>
+                        </div>
+                    </div>
+
+                    <!-- OPTION B CARD -->
+                    <div onclick="selectChoice('B')" class="dark-glass rounded-xl p-6 border border-amber-900/20 hover:border-amber-500/60 hover:bg-amber-950/10 cursor-pointer transition-all transform hover:-translate-y-1.5 flex flex-col justify-between group shadow-xl">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="w-10 h-10 rounded-full bg-amber-950/80 text-amber-400 border border-amber-900/50 flex items-center justify-center font-bold text-sm">B</span>
+                                <span class="text-[10px] text-amber-500 tracking-wider font-semibold uppercase">Pengecut / Kompromis Buta</span>
+                            </div>
+                            <h4 class="font-serif text-md text-slate-100 font-semibold">Respons Ekstrem Kanan</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Kamu ketakutan terjadi bentrokan fisik dan merasa argumen Fahmi ada benarnya secara kaku. Kamu menyerah, mendesak Pak Lurah membatalkan acara:
+                                <em class="text-amber-300 text-[11px] block mt-1">"Pak Lurah, kita batalkan saja. Agama kita melarang klenik kuno tak berdalil ini. Mari bubar demi keselamatan..."</em>
+                            </p>
+                        </div>
+                        <div class="pt-6">
+                            <span class="w-full py-2 bg-amber-900/30 hover:bg-amber-900/50 rounded-lg text-amber-300 text-xs font-bold text-center block transition-all">Pilih Respons B</span>
+                        </div>
+                    </div>
+
+                    <!-- OPTION C CARD -->
+                    <div onclick="selectChoice('C')" class="dark-glass rounded-xl p-6 border border-emerald-900/30 hover:border-spiritual-gold hover:bg-emerald-950/20 cursor-pointer transition-all transform hover:-translate-y-1.5 flex flex-col justify-between group shadow-xl relative overflow-hidden">
+                        <div class="absolute -top-1 -right-1 bg-gradient-to-br from-spiritual-gold to-yellow-600 text-spiritual-900 text-[9px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">
+                            Rekomendasi
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="w-10 h-10 rounded-full bg-emerald-950/80 text-spiritual-gold border border-spiritual-gold/50 flex items-center justify-center font-bold text-sm">C</span>
+                                <span class="text-[10px] text-emerald-400 tracking-wider font-semibold uppercase">Moderat (Tawasuth)</span>
+                            </div>
+                            <h4 class="font-serif text-md text-slate-100 font-semibold">Respons Akhlak Tasawuf</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Kamu menahan amarah, tersenyum santun menyambut Fahmi, lalu merangkulnya: 
+                                <em class="text-emerald-300 text-[11px] block mt-1">"Assalamualaikum, terima kasih kepeduliannya pada tauhid kami. Mari kita bicara baik-baik di balai desa secara tabayyun dan kepala dingin..."</em>
+                            </p>
+                        </div>
+                        <div class="pt-6">
+                            <span class="w-full py-2 bg-emerald-900/40 hover:bg-emerald-800/60 rounded-lg text-spiritual-gold text-xs font-bold text-center block transition-all shadow-inner border border-spiritual-gold/30">Pilih Respons C</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: RESOLUTION AND OUTCOME -->
+        <div id="screen-outcome" class="transition-all duration-500 transform translate-y-10 opacity-0 hidden">
+            <div class="dark-glass rounded-2xl p-6 md:p-10 shadow-2xl space-y-8 max-w-4xl mx-auto border border-emerald-900/30">
+                
+                <!-- dynamic badge depending on choice -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-950 pb-6">
+                    <div>
+                        <span id="badge-style" class="px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase">Respons Ekstrem Kiri</span>
+                        <h3 class="font-serif text-2xl md:text-3xl text-spiritual-gold mt-2">Dampak & Evaluasi Spiritual</h3>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-400 text-xs">
+                        <span>Peta Kemajuan: 100% (Selesai)</span>
+                    </div>
+                </div>
+
+                <!-- Story Resolution text box -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                    
+                    <div class="md:col-span-7 space-y-4">
+                        <div class="p-5 bg-spiritual-900/90 rounded-xl border border-emerald-900/20">
+                            <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2"><i class="fa-solid fa-hourglass-half"></i> Apa yang terjadi berikutnya...</h4>
+                            <p id="resolution-text" class="text-sm md:text-base leading-relaxed text-slate-200">
+                                <!-- Dynamic resolution content inserted by JS -->
+                            </p>
+                        </div>
+
+                        <!-- Analytical Review Card -->
+                        <div class="p-5 bg-spiritual-800/20 rounded-xl border border-spiritual-gold/10">
+                            <h4 class="text-xs font-bold text-spiritual-gold uppercase tracking-widest mb-2"><i class="fa-solid fa-graduation-cap"></i> Tinjauan Khazanah Akhlak & Tasawuf:</h4>
+                            <p id="tasawuf-review" class="text-xs md:text-sm leading-relaxed text-slate-300">
+                                <!-- Dynamic review content inserted by JS -->
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Character Stats Radar/Metres -->
+                    <div class="md:col-span-5 dark-glass rounded-xl p-6 border border-emerald-950/40 space-y-6">
+                        <h4 class="text-xs font-bold text-center text-slate-300 uppercase tracking-wider border-b border-emerald-900/30 pb-2">
+                            Nilai Indikator Karakter Anda
+                        </h4>
+                        
+                        <!-- Progress Bar 1: Riyadhah al-Nafs -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-300"><i class="fa-solid fa-spa text-emerald-400"></i> Riyadhah al-Nafs (Kontrol Emosi)</span>
+                                <span id="stat-riyadhah-val" class="font-bold text-spiritual-gold">50%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-emerald-950 rounded-full overflow-hidden">
+                                <div id="stat-riyadhah-bar" class="h-full bg-gradient-to-r from-emerald-600 to-spiritual-gold transition-all duration-1000" style="width: 50%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar 2: Hablum Minan-Nas -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-300"><i class="fa-solid fa-people-group text-sky-400"></i> Hablum minan-Nas (Harmoni Sosial)</span>
+                                <span id="stat-social-val" class="font-bold text-spiritual-gold">40%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-emerald-950 rounded-full overflow-hidden">
+                                <div id="stat-social-bar" class="h-full bg-gradient-to-r from-sky-600 to-emerald-500 transition-all duration-1000" style="width: 40%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar 3: Hikmah -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-300"><i class="fa-solid fa-brain text-amber-400"></i> Al-Hikmah (Kebijaksanaan)</span>
+                                <span id="stat-hikmah-val" class="font-bold text-spiritual-gold">30%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-emerald-950 rounded-full overflow-hidden">
+                                <div id="stat-hikmah-bar" class="h-full bg-gradient-to-r from-amber-600 to-spiritual-gold transition-all duration-1000" style="width: 30%;"></div>
+                            </div>
+                        </div>
+
+                        <div id="verdict-banner" class="p-3 bg-emerald-950/40 border border-emerald-800/40 text-[11px] text-center text-emerald-300 rounded-lg">
+                            Predikat Sikap Anda: Sedang Dievaluasi
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Action section to go to student assignment sheet -->
+                <div class="pt-4 border-t border-emerald-950/60 flex flex-col md:flex-row gap-4 justify-between items-center">
+                    <p class="text-xs text-slate-400">Apakah Anda sudah memahami konsekuensinya? Lanjutkan ke pengisian lembar esai refleksi kuliah.</p>
+                    <button onclick="goToReflection()" class="px-6 py-3 bg-gradient-to-r from-spiritual-gold to-yellow-600 hover:from-spiritual-goldhover hover:to-yellow-500 text-spiritual-900 font-bold rounded-lg text-sm tracking-wider transition-all inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-yellow-950/20">
+                        Isi Esai Refleksi Mahasiswa <i class="fa-solid fa-file-pen"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- SCREEN 5: STUDENT REFLECTION EXERCISE -->
+        <div id="screen-reflection" class="transition-all duration-500 transform translate-y-10 opacity-0 hidden">
+            <div class="dark-glass rounded-2xl p-6 md:p-10 shadow-2xl space-y-6 max-w-3xl mx-auto border border-emerald-900/30">
+                <div class="text-center space-y-2">
+                    <span class="px-3 py-1 rounded-full border border-spiritual-gold/20 text-spiritual-gold text-[10px] tracking-wider uppercase font-sans">
+                        Tugas Refleksi Karakter & Pengabdian Masyarakat
+                    </span>
+                    <h3 class="font-serif text-2xl text-slate-100">Lembar Jawaban Esai</h3>
+                    <p class="text-xs text-slate-400">
+                        Tuliskan pemikiran dan evaluasimu untuk dinilai oleh Dosen Bimbingan Lapangan atau Fasilitator Karakter.
+                    </p>
+                </div>
+
+                <form id="reflectionForm" onsubmit="generatePDFReport(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Nama Mahasiswa:</label>
+                            <input type="text" id="studentName" required placeholder="Masukkan Nama Lengkap Anda" class="w-full bg-spiritual-950/80 border border-emerald-900/40 rounded-lg p-2.5 text-sm text-slate-200 focus:ring-1 focus:ring-spiritual-gold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-1">Nomor Induk Mahasiswa (NIM):</label>
+                            <input type="text" id="studentNIM" required placeholder="NIM Anda" class="w-full bg-spiritual-950/80 border border-emerald-900/40 rounded-lg p-2.5 text-sm text-slate-200 focus:ring-1 focus:ring-spiritual-gold focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Pertanyaan 1: Mengapa dakwah dengan cara konfrontasi kasar (Respons A) tidak dibenarkan dalam prinsip akhlak tasawuf?</label>
+                        <textarea id="essayAns1" required rows="3" placeholder="Tuliskan analisis Anda dengan mengaitkan konsep sifat amarah, hilim (menahan amarah), dan dakwah bil-hikmah..." class="w-full bg-spiritual-950/80 border border-emerald-900/40 rounded-lg p-2.5 text-xs md:text-sm text-slate-200 focus:ring-1 focus:ring-spiritual-gold focus:outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Pertanyaan 2: Sebutkan perbaikan atau penyesuaian ritual apa yang disepakati dari keputusan diplomatis Anda pada pilihan moderat?</label>
+                        <textarea id="essayAns2" required rows="3" placeholder="Contoh: Mengganti mantra-mantra syubhat dengan bacaan istighosah, tahlil bersama, atau doa terpadu bernuansa Islam..." class="w-full bg-spiritual-950/80 border border-emerald-900/40 rounded-lg p-2.5 text-xs md:text-sm text-slate-200 focus:ring-1 focus:ring-spiritual-gold focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-end">
+                        <button type="button" onclick="resetStory()" class="px-5 py-2.5 border border-emerald-900/40 hover:bg-emerald-950/40 rounded-lg text-xs text-slate-300 transition-all cursor-pointer">
+                            Main Ulang
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-100 font-semibold rounded-lg text-xs tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-950">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Cetak Kartu Evaluasi & Esai
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Custom Modal Result Simulation -->
+                <div id="modalReport" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+                    <div class="dark-glass border border-spiritual-gold rounded-2xl p-6 max-w-2xl w-full space-y-6 relative max-h-[90vh] overflow-y-auto">
+                        <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-100">
+                            <i class="fa-solid fa-circle-xmark text-xl"></i>
+                        </button>
+                        <div class="text-center border-b border-emerald-900/40 pb-4">
+                            <span class="text-xs text-spiritual-gold font-sans uppercase tracking-widest">Laporan Karakter Kelulusan</span>
+                            <h4 class="font-serif text-xl mt-1">HASIL ASESMEN MAHASISWA</h4>
+                        </div>
+                        <div class="space-y-4 text-xs md:text-sm text-slate-300">
+                            <div class="grid grid-cols-2 gap-2 bg-emerald-950/30 p-3 rounded-lg border border-emerald-900/20">
+                                <p><strong>Nama:</strong> <span id="rptName" class="text-emerald-300">...</span></p>
+                                <p><strong>NIM:</strong> <span id="rptNIM" class="text-emerald-300">...</span></p>
+                                <p><strong>Pilihan Sikap:</strong> <span id="rptChoice" class="text-spiritual-gold font-bold">...</span></p>
+                                <p><strong>Predikat:</strong> <span id="rptPred" class="text-yellow-400 font-bold">...</span></p>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="p-3 bg-spiritual-900 rounded-lg">
+                                    <p class="font-bold text-spiritual-gold">Jawaban Analisis Dakwah:</p>
+                                    <p id="rptAns1" class="italic text-slate-400 mt-1">...</p>
+                                </div>
+                                <div class="p-3 bg-spiritual-900 rounded-lg">
+                                    <p class="font-bold text-spiritual-gold">Jawaban Diplomasi Tradisi:</p>
+                                    <p id="rptAns2" class="italic text-slate-400 mt-1">...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <button onclick="window.print()" class="px-6 py-2.5 bg-spiritual-gold hover:bg-spiritual-goldhover text-spiritual-900 font-bold rounded-lg text-xs tracking-wider transition-all inline-flex items-center gap-2 cursor-pointer shadow-lg shadow-yellow-950">
+                                <i class="fa-solid fa-print"></i> Simpan/Cetak PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Core game configurations and state machine
+        let gameState = {
+            gender: 'L',
+            playerName: 'Rian',
+            selectedChoice: '',
+            scores: {
+                riyadhah: 50,
+                social: 50,
+                hikmah: 50
+            }
+        };
+
+        function setGender(g) {
+            gameState.gender = g;
+            const btnL = document.getElementById('btnGendL');
+            const btnP = document.getElementById('btnGendP');
+            
+            playSoundEffect('click');
+            
+            if (g === 'L') {
+                gameState.playerName = 'Rian';
+                btnL.className = "px-6 py-3 rounded-xl border border-spiritual-gold bg-spiritual-800/60 text-slate-100 font-sans flex items-center gap-2 hover:bg-spiritual-gold/10 transition-all cursor-pointer shadow-lg";
+                btnP.className = "px-6 py-3 rounded-xl border border-emerald-800/40 bg-spiritual-900/40 text-slate-400 font-sans flex items-center gap-2 hover:bg-spiritual-gold/10 transition-all cursor-pointer shadow-lg";
+            } else {
+                gameState.playerName = 'Rina';
+                btnL.className = "px-6 py-3 rounded-xl border border-emerald-800/40 bg-spiritual-900/40 text-slate-400 font-sans flex items-center gap-2 hover:bg-spiritual-gold/10 transition-all cursor-pointer shadow-lg";
+                btnP.className = "px-6 py-3 rounded-xl border border-spiritual-gold bg-spiritual-800/60 text-slate-100 font-sans flex items-center gap-2 hover:bg-spiritual-gold/10 transition-all cursor-pointer shadow-lg";
+            }
+        }
+
+        function startStory() {
+            playSoundEffect('click');
+            // Populate student name with default state
+            document.getElementById('player-name').textContent = gameState.playerName;
+            document.getElementById('studentName').value = gameState.playerName;
+            
+            nextScene('screen-prologue', 'success');
+        }
+
+        function nextScene(targetId, soundType) {
+            if (soundType) playSoundEffect(soundType);
+            
+            // Hide all screen components smoothly with Tailwind transitions
+            const screens = ['screen-start', 'screen-prologue', 'screen-conflict', 'screen-decision', 'screen-outcome', 'screen-reflection'];
+            
+            screens.forEach(s => {
+                const el = document.getElementById(s);
+                if (s === targetId) {
+                    el.classList.remove('hidden');
+                    // Timeout to let the browser register display change for animation
+                    setTimeout(() => {
+                        el.classList.remove('translate-y-10', 'opacity-0', 'scale-95');
+                        el.classList.add('translate-y-0', 'opacity-100', 'scale-100');
+                    }, 50);
+                } else {
+                    el.classList.add('translate-y-10', 'opacity-0', 'scale-95');
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function selectChoice(choice) {
+            gameState.selectedChoice = choice;
+            
+            // Compute consequences based on choice
+            let resText = "";
+            let tasawufText = "";
+            let badgeClass = "";
+            let badgeText = "";
+            let verdict = "";
+            
+            if (choice === 'A') {
+                playSoundEffect('danger');
+                gameState.scores.riyadhah = 10;
+                gameState.scores.social = 15;
+                gameState.scores.hikmah = 20;
+                
+                resText = `Emosi terpancing keras membuat suasana semakin kacau. Teriakanmu yang mengejek dan memaki kelompok Fahmi langsung memancing kemarahan massal. Warga desa yang merasa terprovokasi oleh kedua belah pihak langsung memulai bentrokan fisik. Baku hantam pecah di alun-alun desa! Program kerja KKN terpaksa dihentikan sepihak oleh kepolisian demi alasan keamanan, dan kamu dipanggil pihak dekanat kampus karena dianggap lalai menjaga kondusivitas sosial.`;
+                
+                tasawufText = `Dari sudut pandang Tasawuf, tindakan konfrontasi ini dikendalikan oleh <strong>Nafsu Amarah</strong> dan penyakit <strong>Takabbur</strong> (kesombongan intelektual). Anda merasa lebih tinggi secara peradaban dan melampiaskan dendam egoistis. Tanpa adanya sifat <strong>Rahmah</strong> (kasih sayang) kepada sesama muslim, nilai dakwah yang santun berganti menjadi pertikaian fisik yang merugikan maslahat umum.`;
+                
+                badgeClass = "bg-red-950/80 text-red-400 border border-red-800/40";
+                badgeText = "RESPONS KONFRONTATIF (EKSTREM KIRI)";
+                verdict = "Predikat Karakter: Egoistis-Konfrontatif (Sifat Al-Ghadhab)";
+                
+            } else if (choice === 'B') {
+                playSoundEffect('danger');
+                gameState.scores.riyadhah = 40;
+                gameState.scores.social = 20;
+                gameState.scores.hikmah = 35;
+                
+                resText = `Ketakutanmu mendikte akal sehat. Karena enggan berselisih, kamu buru-buru membujuk tokoh desa membatalkan acara Sedekah Bumi. Warga merasa dikhianati oleh mahasiswa yang mereka harapkan berdiri bersama mereka dalam menjembatani budaya. Hubungan tim KKN dengan warga runtuh seketika; warga bersikap apatis dan mengusir halus tim KKN dari desa. Kelompok Fahmi merasa menang di atas angin dan terus memaksakan kehendak puritan mereka di desa tetangga secara agresif.`;
+                
+                tasawufText = `Tindakan kompromis buta ini mencerminkan sifat <strong>Al-Jubn</strong> (pengecut) yang terbungkus dengan kedok kepatuhan agama. Dalam Tasawuf, Anda kehilangan <strong>Bashirah</strong> (pandangan mata hati) untuk melihat bahwa budaya masyarakat bisa menjadi wasilah (sarana kebaikan) jika diisi dengan asma-asma Allah. Anda mengabaikan amanat penting menjaga ketenteraman jiwa warga desa (<strong>Hablum minan-Nas</strong>).`;
+                
+                badgeClass = "bg-amber-950/80 text-amber-400 border border-amber-800/40";
+                badgeText = "RESPONS KOMPROMIS BUTA (EKSTREM KANAN)";
+                verdict = "Predikat Karakter: Kompromis-Pengecut (Sifat Al-Jubn)";
+                
+            } else if (choice === 'C') {
+                playSoundEffect('success');
+                gameState.scores.riyadhah = 95;
+                gameState.scores.social = 90;
+                gameState.scores.hikmah = 95;
+                
+                resText = `Luar biasa! Senyuman hangat dan ketenangan batinmu meluluhkan suasana yang kaku. Fahmi dan para pengikutnya yang semula beringas tertegun ketika kamu menyalami mereka dengan takzim. Dalam musyawarah dingin di balai desa, kamu menjelaskan secara runut bahwa esensi Sedekah Bumi adalah wujud kesyukuran murni kepada Allah SWT tanpa perantara klenik. Setelah berdiskusi penuh berkah, disepakati bahwa mantra yang semula bernilai syubhat akan diganti dengan doa istighosah terpadu dan selawat bersama. Acara berjalan damai, harmonis, dan bernuansa islami.`;
+                
+                tasawufText = `Sikap ini adalah representasi sejati dari maqam <strong>Tawasuth</strong> (Moderat) dan akhlak Tasawuf luhur: <strong>Al-Hilm</strong> (keteguhan menahan amarah), <strong>At-Tawadhu'</strong> (rendah hati menghadapi makian), serta <strong>Al-Hikmah</strong> (kebijaksanaan dakwah). Anda berhasil merajut integrasi harmonis antara keagamaan murni dengan kearifan adat masyarakat lokal demi mewujudkan Islam Rahmatan Lil 'Alamin.`;
+                
+                badgeClass = "bg-emerald-950/85 text-spiritual-gold border border-spiritual-gold/40";
+                badgeText = "RESPONS MODERAT (TAWASUTH & TASAWUF)";
+                verdict = "Predikat Karakter: Cendekia-Sufistik (Tawasuth & Hikmah)";
+            }
+
+            // Update outcome text content
+            document.getElementById('badge-style').className = `px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase ${badgeClass}`;
+            document.getElementById('badge-style').innerText = badgeText;
+            document.getElementById('resolution-text').innerHTML = resText;
+            document.getElementById('tasawuf-review').innerHTML = tasawufText;
+            
+            // Render indicator bars
+            document.getElementById('stat-riyadhah-val').innerText = `${gameState.scores.riyadhah}%`;
+            document.getElementById('stat-riyadhah-bar').style.width = `${gameState.scores.riyadhah}%`;
+            
+            document.getElementById('stat-social-val').innerText = `${gameState.scores.social}%`;
+            document.getElementById('stat-social-bar').style.width = `${gameState.scores.social}%`;
+            
+            document.getElementById('stat-hikmah-val').innerText = `${gameState.scores.hikmah}%`;
+            document.getElementById('stat-hikmah-bar').style.width = `${gameState.scores.hikmah}%`;
+
+            document.getElementById('verdict-banner').innerText = verdict;
+            
+            nextScene('screen-outcome', null);
+        }
+
+        function goToReflection() {
+            nextScene('screen-reflection', 'success');
+        }
+
+        // Generate reflective report (Modal & Print layout)
+        function generatePDFReport(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('studentName').value;
+            const nim = document.getElementById('studentNIM').value;
+            const ans1 = document.getElementById('essayAns1').value;
+            const ans2 = document.getElementById('essayAns2').value;
+            
+            document.getElementById('rptName').innerText = name;
+            document.getElementById('rptNIM').innerText = nim;
+            document.getElementById('rptAns1').innerText = ans1;
+            document.getElementById('rptAns2').innerText = ans2;
+            
+            let choiceText = "Sikap " + gameState.selectedChoice;
+            if (gameState.selectedChoice === 'A') choiceText += " (Konfrontasi Ekstrem Kiri)";
+            if (gameState.selectedChoice === 'B') choiceText += " (Kompromi Ekstrem Kanan)";
+            if (gameState.selectedChoice === 'C') choiceText += " (Moderat Akhlak Tasawuf)";
+            
+            document.getElementById('rptChoice').innerText = choiceText;
+            document.getElementById('rptPred').innerText = document.getElementById('verdict-banner').innerText;
+            
+            // Show custom modal dialogue instead of system alert
+            document.getElementById('modalReport').classList.remove('hidden');
+            playSoundEffect('success');
+        }
+
+        function closeModal() {
+            document.getElementById('modalReport').classList.add('hidden');
+        }
+
+        function resetStory() {
+            gameState.selectedChoice = '';
+            gameState.scores = { riyadhah: 50, social: 50, hikmah: 50 };
+            document.getElementById('reflectionForm').reset();
+            nextScene('screen-start', 'success');
+        }
+    </script>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 py-4 px-6 border-t border-emerald-900/40 text-center text-xs text-slate-500 bg-spiritual-900/40">
+        <p>© 2026 Modul Pengabdian Masyarakat & Karakter Keagamaan. Pembelajaran Interaktif Tasawuf.</p>
+    </footer>
+
+</body>
+</html>
